@@ -76,6 +76,8 @@ export async function callUserAI(
 
   if (settings?.ai_provider === "gemini") {
     // Google AI Studio exposes an OpenAI-compatible endpoint; its free tier needs no card.
+    // No reasoning_effort: flash-lite does not think by default, and thinking tokens would
+    // eat into max_tokens (the 100-200 budgets of /api/expand got truncated answers).
     const r = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       {
@@ -84,8 +86,6 @@ export async function callUserAI(
         body: JSON.stringify({
           model: "gemini-3.5-flash-lite",
           max_tokens: maxTokens,
-          // Gemini 3 rejects "none"; "low" keeps answers fast while staying accepted.
-          reasoning_effort: "low",
           messages: [{ role: "system", content: system }, ...messages],
         }),
       },
